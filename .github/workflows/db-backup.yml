@@ -1,0 +1,31 @@
+name: Daily PostgreSQL Backup
+
+on:
+  schedule:
+    # Runs daily at 01:00 UTC (04:00 AM Addis Ababa / EAT)
+    - cron: '0 1 * * *'
+  workflow_dispatch: # Allows you to trigger a backup manually anytime from GitHub
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Dump PostgreSQL database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
+          pg_dump "$DATABASE_URL" --no-owner --no-privileges | gzip > "addis_car_tender_backup_${TIMESTAMP}.sql.gz"
+          ls -lh addis_car_tender_backup_*.sql.gz
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-backup-${{ github.run_number }}
+          path: addis_car_tender_backup_*.sql.gz
+          retention-days: 30
