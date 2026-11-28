@@ -17,7 +17,7 @@ def register_view(request):
             user.is_active = True  # Ensure new users are active immediately
             user.save()
             login(request, user)
-            messages.success(request, 'Registration successful! Welcome to Adis Car Tender.')
+            messages.success(request, 'Registration successful! Welcome to Addis Car Tender.')
             return redirect('user_dashboard')
         else:
             messages.error(request, 'Please correct the errors below.')
